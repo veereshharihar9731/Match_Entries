@@ -60,6 +60,25 @@ pipeline {
                 '''
             }
         }
+stage('Deploy to Ubuntu') {
+    steps {
+        sh '''
+            ssh -i /home/jenkins/.ssh/match_entries_deploy \
+                -o BatchMode=yes \
+                jenkins-deploy@192.168.0.239 \
+                "docker pull ${DOCKER_IMAGE}:${DOCKER_TAG} &&
+                 docker stop match-entries-app &&
+                 docker rm match-entries-app &&
+                 docker run -d \
+                   --name match-entries-app \
+                   --restart unless-stopped \
+                   -p 5001:5000 \
+                   -v match-entries-data:/data \
+                   -v match-entries-uploads:/app/static/uploads \
+                   ${DOCKER_IMAGE}:${DOCKER_TAG}"
+        '''
+    }
+}
     }
 
     post {
