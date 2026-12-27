@@ -64,8 +64,10 @@ stage('Deploy to Ubuntu') {
     steps {
         sh '''
             ssh -i /home/jenkins/.ssh/match_entries_deploy \
-                -o BatchMode=yes \
-                jenkins-deploy@192.168.0.239 \
+    -o BatchMode=yes \
+    -o StrictHostKeyChecking=yes \
+    -o UserKnownHostsFile=/home/jenkins/.ssh/known_hosts \
+    jenkins-deploy@192.168.0.239 \
                 "docker pull ${DOCKER_IMAGE}:${DOCKER_TAG} &&
                  docker stop match-entries-app &&
                  docker rm match-entries-app &&
