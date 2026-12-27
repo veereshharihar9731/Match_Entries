@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}My Flask Website{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+
+        <nav class="nav-links" aria-label="Main navigation">
+
+            <a href="{{ url_for('home') }}"
+               class="{% if request.endpoint == 'home' %}active{% endif %}">
+                Home
+            </a>
+
+            <a href="{{ url_for('match_entry') }}"
+               class="{% if request.endpoint == 'match_entry' %}active{% endif %}">
+                Match Form
+            </a>
+
+            <a href="{{ url_for('expense_entry') }}"
+               class="{% if request.endpoint == 'expense_entry' %}active{% endif %}">
+                Expense Form
+            </a>
+            <a href="{{ url_for('dashboard') }}"
+                class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+                Dashboard
+            </a>
+            <a href="{{ url_for('about') }}"
+               class="{% if request.endpoint == 'about' %}active{% endif %}">
+                About
+            </a>
+
+            <a href="{{ url_for('export_page') }}"
+               class="{% if request.endpoint == 'export_page' %}active{% endif %}">
+                Export
+            </a>
+
+        </nav>
+
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-name">Hi Veeresh Harihar</span>
+            <span class="app-name">Match Entries</span>
+        </a>
+
+    </header>
+
+    <main class="container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home - My Flask Website{% endblock %}
+
+{% block content %}
+
+<div class="hero">
+    <h1>Welcome to My Website</h1>
+    <p>Manage your match entries, expenses, deposits and withdrawals in one place.</p>
+</div>
+
+<!-- Navigation Cards -->
+<section class="cards">
+
+    <article class="action-card">
+        <h2>Match Entry</h2>
+        <p>Add your match details, select Win or Loss, enter the amount and upload an optional photo.</p>
+        <a href="{{ url_for('match_entry') }}" class="primary-button">
+            Add Match Entry
+        </a>
+    </article>
+
+    <article class="action-card">
+        <h2>Expense Entry</h2>
+        <p>Record your deposits and withdrawals to calculate your financial summary.</p>
+        <a href="{{ url_for('expense_entry') }}" class="primary-button">
+            Add Expense Entry
+        </a>
+    </article>
+
+</section>
+
+<!-- Entry Count Summary -->
+<section class="summary-section">
+
+    <h2>Entry Summary</h2>
+
+    <div class="cards">
+
+        <article class="action-card">
+            <h3>Total Match Entries</h3>
+            <h2>{{ match_count }}</h2>
+        </article>
+
+        <article class="action-card">
+            <h3>Total Expense Entries</h3>
+            <h2>{{ expense_count }}</h2>
+        </article>
+
+    </div>
+
+</section>
+
+<!-- Financial Summary -->
+<section class="summary-section">
+
+    <h2>Financial Summary</h2>
+
+    <div class="cards">
+
+        <article class="action-card">
+            <h3>Total Deposits</h3>
+            <h2>{{ "%.2f"|format(total_deposits) }}</h2>
+        </article>
+
+        <article class="action-card">
+            <h3>Total Withdrawals</h3>
+            <h2>{{ "%.2f"|format(total_withdrawals) }}</h2>
+        </article>
+
+        <article class="action-card">
+            <h3>Total Profit</h3>
+            <h2 class="{% if total_profit >= 0 %}profit{% else %}loss{% endif %}">
+                {{ "%.2f"|format(total_profit) }}
+            </h2>
+        </article>
+
+    </div>
+
+<!-- Match Performance Summary -->
+<section class="summary-section">
+
+    <h2>Match Performance</h2>
+
+    <div class="cards">
+
+        <article class="action-card">
+            <h3>Total Wins</h3>
+            <h2>{{ "%.2f"|format(total_wins) }}</h2>
+            <p>Winning Matches: {{ win_count }}</p>
+        </article>
+
+        <article class="action-card">
+            <h3>Total Loss</h3>
+            <h2>{{ "%.2f"|format(total_losses) }}</h2>
+            <p>Losing Matches: {{ loss_count }}</p>
+        </article>
+
+        <article class="action-card">
+            <h3>Match Profit</h3>
+            <h2 class="{% if match_profit >= 0 %}profit{% else %}loss{% endif %}">
+                {{ "%.2f"|format(match_profit) }}
+            </h2>
+        </article>
+
+        <article class="action-card">
+            <h3>Win Percentage</h3>
+            <h2>{{ "%.2f"|format(win_percentage) }}%</h2>
+        </article>
+
+    </div>
+
+</section>
+
+    <p>
+        <strong>Created By : Veeresh Harihar<br></strong>
+    </p>
+
+</section>
+
+{% endblock %}

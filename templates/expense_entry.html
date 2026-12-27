@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Expense Form | My Flask Website{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">DATA ENTRY</p>
+    <h1>Expense Entry Form</h1>
+    <p class="intro">All four fields are mandatory.</p>
+</section>
+
+
+<form class="form-card" method="POST">
+
+    <div class="form-grid">
+
+        <label>Date *
+    <input type="date" name="date"
+           id="expense-date"
+           value="{{ today_date }}" required>
+</label>
+
+<label>Day *
+    <select name="day" id="expense-day" required>
+        <option value="Monday">Monday</option>
+        <option value="Tuesday">Tuesday</option>
+        <option value="Wednesday">Wednesday</option>
+        <option value="Thursday">Thursday</option>
+        <option value="Friday">Friday</option>
+        <option value="Saturday">Saturday</option>
+        <option value="Sunday">Sunday</option>
+    </select>
+</label>
+
+        <label>Type *
+            <select name="type" required>
+                <option value="">Select Type</option>
+                <option value="Deposit">Deposit</option>
+                <option value="Withdraw">Withdraw</option>
+            </select>
+        </label>
+
+        <label>Amount *
+            <input type="number" name="amount"
+                   min="0" step="0.01"
+                   placeholder="Enter amount" required>
+        </label>
+
+    </div>
+
+    <button class="primary-button submit-button" type="submit">
+        Save Expense
+    </button>
+
+</form>
+
+
+
+{% if entries %}
+<section class="table-card">
+    <h2>Saved Expenses</h2>
+    <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Day</th><th>Type</th><th>Amount</th></tr></thead>
+        <tbody>
+        {% for entry in entries %}
+            <tr>
+                <td>{{ entry.entry_date.strftime('%d-%m-%Y') }}</td>
+                <td>{{ entry.day }}</td><td>{{ entry.entry_type }}</td>
+                <td>{{ "%.2f"|format(entry.amount) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endif %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const dateInput = document.getElementById("expense-date");
+    const daySelect = document.getElementById("expense-day");
+
+    function updateDay() {
+        if (!dateInput.value) return;
+
+        const date = new Date(dateInput.value + "T00:00:00");
+        const days = [
+            "Sunday", "Monday", "Tuesday",
+            "Wednesday", "Thursday", "Friday", "Saturday"
+        ];
+
+        daySelect.value = days[date.getDay()];
+    }
+
+    updateDay();
+    dateInput.addEventListener("change", updateDay);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,127 @@
+
+{% extends "base.html" %}
+
+{% block title %}About - Match Tracker{% endblock %}
+
+{% block content %}
+
+<section class="about-hero">
+    <div class="about-glow"></div>
+
+    <span class="about-tag">ABOUT THE PLATFORM</span>
+
+    <h1>More Than Just<br><span>Tracking Matches.</span></h1>
+
+    <p>
+        A simple and smart platform to track match performance,
+        manage expenses, monitor profits and keep everything
+        organized in one place.
+    </p>
+
+    <a href="{{ url_for('home') }}" class="about-button">
+        Explore Dashboard →
+    </a>
+</section>
+
+<section class="about-intro">
+    <div class="about-intro-text">
+        <span class="about-label">OUR PURPOSE</span>
+        <h2>Everything organized.<br>Every result matters.</h2>
+        <p>
+            This website was created to make match tracking and
+            financial record management easier. Instead of
+            maintaining separate notebooks or spreadsheets,
+            all your important records can be managed from one
+            simple dashboard.
+        </p>
+    </div>
+
+    <div class="about-highlight">
+        <div class="highlight-icon">📊</div>
+        <h3>Your Personal Tracking Space</h3>
+        <p>
+            Record your activity, review your performance and
+            understand your financial position whenever you need.
+        </p>
+    </div>
+</section>
+
+<section class="about-features">
+    <div class="about-section-heading">
+        <span class="about-label">WHAT YOU CAN DO</span>
+        <h2>Built Around Your Needs</h2>
+        <p>Everything you need, without unnecessary complexity.</p>
+    </div>
+
+    <div class="about-feature-grid">
+
+        <div class="about-feature-card">
+            <div class="feature-icon">🏆</div>
+            <h3>Match Tracking</h3>
+            <p>
+                Record each match with its name, date, result,
+                amount and an optional photo.
+            </p>
+        </div>
+
+        <div class="about-feature-card">
+            <div class="feature-icon">💰</div>
+            <h3>Expense Management</h3>
+            <p>
+                Maintain your deposits and withdrawals with
+                automatically recorded dates and days.
+            </p>
+        </div>
+
+        <div class="about-feature-card">
+            <div class="feature-icon">📈</div>
+            <h3>Performance Insights</h3>
+            <p>
+                View wins, losses, match profit and win percentage
+                through your dashboard.
+            </p>
+        </div>
+
+        <div class="about-feature-card">
+            <div class="feature-icon">📉</div>
+            <h3>Financial Summary</h3>
+            <p>
+                Understand your total deposits, withdrawals
+                and overall financial profit.
+            </p>
+        </div>
+
+        <div class="about-feature-card">
+            <div class="feature-icon">📷</div>
+            <h3>Photo Records</h3>
+            <p>
+                Attach photos to match entries and keep
+                additional visual records.
+            </p>
+        </div>
+
+        <div class="about-feature-card">
+            <div class="feature-icon">📁</div>
+            <h3>Excel Export</h3>
+            <p>
+                Export match or expense records into Excel
+                by selecting your preferred date range.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<section class="about-bottom">
+    <span class="about-label">SIMPLE. ORGANIZED. USEFUL.</span>
+    <h2>Your records.<br>Your progress. Your dashboard.</h2>
+    <p>
+        Designed to keep your tracking experience clear,
+        convenient and organized.
+    </p>
+    <a href="{{ url_for('home') }}" class="about-button">
+        Go to Home →
+    </a>
+</section>
+
+{% endblock %}

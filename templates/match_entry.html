@@ -1,0 +1,188 @@
+
+{% extends "base.html" %}
+
+{% block title %}Match Entry | My Flask Website{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <h1>Match Entry</h1>
+    <p>Record your match results and track your performance.</p>
+</section>
+
+<section class="form-section">
+    <div class="form-card">
+        <h2>Add Match Entry</h2>
+
+        <form class="match-entry-form" method="POST" enctype="multipart/form-data">
+
+            <div class="form-group">
+                <label for="match-date">Date *</label>
+                <input
+                    type="date"
+                    name="date"
+                    id="match-date"
+                    value="{{ today_date }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="match-day">Day *</label>
+                <select name="day" id="match-day" required>
+                    <option value="Monday" {% if today_day == "Monday" %}selected{% endif %}>Monday</option>
+                    <option value="Tuesday" {% if today_day == "Tuesday" %}selected{% endif %}>Tuesday</option>
+                    <option value="Wednesday" {% if today_day == "Wednesday" %}selected{% endif %}>Wednesday</option>
+                    <option value="Thursday" {% if today_day == "Thursday" %}selected{% endif %}>Thursday</option>
+                    <option value="Friday" {% if today_day == "Friday" %}selected{% endif %}>Friday</option>
+                    <option value="Saturday" {% if today_day == "Saturday" %}selected{% endif %}>Saturday</option>
+                    <option value="Sunday" {% if today_day == "Sunday" %}selected{% endif %}>Sunday</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="match">Match Name *</label>
+                <input
+                    type="text"
+                    name="match"
+                    id="match"
+                    placeholder="Enter match name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+    <label for="market">Market *</label>
+    <select name="market" id="market" required>
+        <option value="" disabled selected>Select Market</option>
+        <option value="6 OVER">6 OVER</option>
+        <option value="10 OVER">10 OVER</option>
+        <option value="15 OVER">15 OVER</option>
+        <option value="20 OVER">20 OVER</option>
+        <option value="Match Odds">Match Odds</option>
+    </select>
+</div>
+
+            <div class="form-group">
+                <label for="type">Type *</label>
+                <select name="type" id="type" required>
+                    <option value="" disabled selected>
+                        Select Type
+                    </option>
+                    <option value="Win">Win</option>
+                    <option value="Loss">Loss</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="amount">Amount *</label>
+                <input
+                    type="number"
+                    name="amount"
+                    id="amount"
+                    min="0"
+                    step="any"
+                    placeholder="Enter amount"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="photo">Upload Match Photo</label>
+                <input
+                    type="file"
+                    name="photo"
+                    id="photo"
+                    accept=".png,.jpg,.jpeg,.gif,.webp"
+                >
+            </div>
+
+            <button type="submit" class="btn">
+                Save Match Entry
+            </button>
+
+        </form>
+    </div>
+</section>
+
+<section class="entries-section">
+    <h2>Saved Match Entries</h2>
+
+    {% if entries %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Day</th>
+                    <th>Match</th>
+                    <th>Market</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Photo</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for entry in entries %}
+                <tr>
+                    <td>{{ entry.entry_date.strftime("%d-%m-%Y") }}</td>
+                    <td>{{ entry.day }}</td>
+                    <td>{{ entry.match }}</td>
+                    <td>{{ entry.market }}</td>
+                    <td>{{ entry.entry_type }}</td>
+                    <td>{{ "%.2f"|format(entry.amount) }}</td>
+                    <td>
+                        {% if entry.photo_filename %}
+                            <a
+                                href="{{ url_for('static', filename='uploads/' + entry.photo_filename) }}"
+                                target="_blank"
+                            >
+                                View Photo
+                            </a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No match entries available yet.</p>
+    {% endif %}
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dateInput = document.getElementById("match-date");
+    const daySelect = document.getElementById("match-day");
+
+    function updateDay() {
+        if (!dateInput.value) return;
+
+        const date = new Date(dateInput.value + "T00:00:00");
+
+        const days = [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+        ];
+
+        daySelect.value = days[date.getDay()];
+    }
+
+    updateDay();
+
+    dateInput.addEventListener("change", updateDay);
+
+});
+</script>
+
+{% endblock %}

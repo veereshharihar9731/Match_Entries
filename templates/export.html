@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+
+{% block title %}Export Records - My Flask Website{% endblock %}
+
+{% block content %}
+
+<div class="hero">
+    <h1>Export Records</h1>
+    <p>Download your Match Entries or Expense Entries as an Excel file.</p>
+</div>
+
+<section class="content-card">
+
+    <h2>Export to Excel</h2>
+
+    <form method="POST" class="form-card">
+
+        <div class="form-grid">
+
+            <label>
+                Start Date *
+                <input
+                    type="date"
+                    name="start_date"
+                    required
+                >
+            </label>
+
+            <label>
+                End Date *
+                <input
+                    type="date"
+                    name="end_date"
+                    required
+                >
+            </label>
+
+            <label class="full-width">
+                Select Record Type *
+                <select name="record_type" required>
+                    <option value="">Select Record Type</option>
+                    <option value="match">Match Entries</option>
+                    <option value="expense">Expense Entries</option>
+                </select>
+            </label>
+
+        </div>
+
+        <button class="primary-button submit-button" type="submit">
+            Export to Excel
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}
