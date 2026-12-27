@@ -26,9 +26,9 @@ app = Flask(__name__)
 
 app.config["SECRET_KEY"] = "my-flask-website-secret-key"
 
-app.config["SQLALCHEMY_DATABASE_URI"] = (
-    "sqlite:///" + os.path.join(app.root_path, "website.db")
-)
+os.makedirs("/data", exist_ok=True)
+
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:////data/website.db"
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
