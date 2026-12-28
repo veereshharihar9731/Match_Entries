@@ -1,34 +1,37 @@
+
 {% extends "base.html" %}
+
 {% block title %}Expense Form | My Flask Website{% endblock %}
+
 {% block content %}
+
 <section class="page-heading">
     <p class="eyebrow">DATA ENTRY</p>
     <h1>Expense Entry Form</h1>
     <p class="intro">All four fields are mandatory.</p>
 </section>
 
-
 <form class="form-card" method="POST">
 
     <div class="form-grid">
 
         <label>Date *
-    <input type="date" name="date"
-           id="expense-date"
-           value="{{ today_date }}" required>
-</label>
+            <input type="date" name="date"
+                   id="expense-date"
+                   value="{{ today_date }}" required>
+        </label>
 
-<label>Day *
-    <select name="day" id="expense-day" required>
-        <option value="Monday">Monday</option>
-        <option value="Tuesday">Tuesday</option>
-        <option value="Wednesday">Wednesday</option>
-        <option value="Thursday">Thursday</option>
-        <option value="Friday">Friday</option>
-        <option value="Saturday">Saturday</option>
-        <option value="Sunday">Sunday</option>
-    </select>
-</label>
+        <label>Day *
+            <select name="day" id="expense-day" required>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+            </select>
+        </label>
 
         <label>Type *
             <select name="type" required>
@@ -52,27 +55,83 @@
 
 </form>
 
-
-
 {% if entries %}
 <section class="table-card">
     <h2>Saved Expenses</h2>
-    <div class="table-wrap"><table>
-        <thead><tr><th>Date</th><th>Day</th><th>Type</th><th>Amount</th></tr></thead>
-        <tbody>
-        {% for entry in entries %}
-            <tr>
-                <td>{{ entry.entry_date.strftime('%d-%m-%Y') }}</td>
-                <td>{{ entry.day }}</td><td>{{ entry.entry_type }}</td>
-                <td>{{ "%.2f"|format(entry.amount) }}</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table></div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Day</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for entry in entries %}
+                <tr>
+                    <td>{{ entry.entry_date.strftime('%d-%m-%Y') }}</td>
+                    <td>{{ entry.day }}</td>
+                    <td>{{ entry.entry_type }}</td>
+                    <td>{{ "%.2f"|format(entry.amount) }}</td>
+
+                    <td>
+                        <div class="entry-actions">
+                            <a class="action-button edit-button"
+                               href="{{ url_for('edit_expense_entry', entry_id=entry.id) }}">
+                                Edit
+                            </a>
+
+                            <form id="deleteExpenseForm-{{ entry.id }}"
+                                  method="POST"
+                                  action="{{ url_for('delete_expense_entry', entry_id=entry.id) }}">
+                                <button type="button"
+                                        class="action-button delete-button"
+                                        onclick="openExpenseDeleteConfirmation('deleteExpenseForm-{{ entry.id }}')">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </section>
 {% endif %}
+
+<div class="confirmation-overlay"
+     id="expenseDeleteConfirmation"
+     style="display:none;">
+
+    <div class="confirmation-dialog">
+        <h3>Confirm Deletion</h3>
+        <p>Are you sure you want to permanently delete this entry?</p>
+
+        <div class="dialog-actions">
+            <button type="button"
+                    class="cancel-button"
+                    onclick="closeExpenseDeleteConfirmation()">
+                Cancel
+            </button>
+
+            <button type="button"
+                    class="confirm-button"
+                    onclick="confirmExpenseDeletion()">
+                Yes, Delete
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
     const dateInput = document.getElementById("expense-date");
     const daySelect = document.getElementById("expense-day");
 
@@ -80,6 +139,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!dateInput.value) return;
 
         const date = new Date(dateInput.value + "T00:00:00");
+
         const days = [
             "Sunday", "Monday", "Tuesday",
             "Wednesday", "Thursday", "Friday", "Saturday"
@@ -91,5 +151,24 @@ document.addEventListener("DOMContentLoaded", function () {
     updateDay();
     dateInput.addEventListener("change", updateDay);
 });
+
+let selectedExpenseDeleteForm = null;
+
+function openExpenseDeleteConfirmation(formId) {
+    selectedExpenseDeleteForm = formId;
+    document.getElementById("expenseDeleteConfirmation").style.display = "flex";
+}
+
+function closeExpenseDeleteConfirmation() {
+    selectedExpenseDeleteForm = null;
+    document.getElementById("expenseDeleteConfirmation").style.display = "none";
+}
+
+function confirmExpenseDeletion() {
+    if (!selectedExpenseDeleteForm) return;
+
+    document.getElementById(selectedExpenseDeleteForm).submit();
+}
 </script>
+
 {% endblock %}

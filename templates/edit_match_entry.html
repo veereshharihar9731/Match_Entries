@@ -1,0 +1,175 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="form-card edit-entry-card">
+        <h2>Edit Match Entry</h2>
+        <p>Update the details of your saved match entry.</p>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              id="editMatchForm">
+
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date"
+                       id="date"
+                       name="date"
+                       value="{{ entry.entry_date.strftime('%Y-%m-%d') }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="day">Day</label>
+                <select id="day" name="day" required>
+                    {% for item in days %}
+                    <option value="{{ item }}"
+                        {% if entry.day == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="match">Match Name</label>
+                <input type="text"
+                       id="match"
+                       name="match"
+                       maxlength="150"
+                       value="{{ entry.match }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="market">Market</label>
+                <select id="market" name="market" required>
+                    {% for item in markets %}
+                    <option value="{{ item }}"
+                        {% if entry.market == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="type">Type</label>
+                <select id="type" name="type" required>
+                    <option value="Win"
+                        {% if entry.entry_type == "Win" %}selected{% endif %}>
+                        Win
+                    </option>
+                    <option value="Loss"
+                        {% if entry.entry_type == "Loss" %}selected{% endif %}>
+                        Loss
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="amount">Amount</label>
+                <input type="number"
+                       id="amount"
+                       name="amount"
+                       min="0"
+                       step="any"
+                       value="{{ entry.amount }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Current Photo</label>
+
+                {% if entry.photo_filename %}
+                    <p>
+                        <a href="{{ url_for('match_photo', entry_id=entry.id) }}"
+                           target="_blank">
+                            View current photo
+                        </a>
+                    </p>
+                {% else %}
+                    <p>No photo uploaded.</p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="photo">Replace Photo (Optional)</label>
+                <input type="file"
+                       id="photo"
+                       name="photo"
+                       accept=".png,.jpg,.jpeg,.gif,.webp">
+                <small>Leave empty to keep the existing photo.</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="button"
+                        class="confirm-button"
+                        onclick="openSaveConfirmation()">
+                    Save Changes
+                </button>
+
+                <a href="{{ url_for('match_entry') }}"
+                   class="cancel-button">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="confirmation-overlay"
+     id="saveConfirmation"
+     style="display:none;">
+
+    <div class="confirmation-dialog">
+        <h3>Confirm Changes</h3>
+        <p>Are you sure you want to save these changes?</p>
+
+        <div class="dialog-actions">
+            <button type="button"
+                    class="cancel-button"
+                    onclick="closeSaveConfirmation()">
+                Cancel
+            </button>
+
+            <button type="button"
+                    class="confirm-button"
+                    onclick="submitMatchForm()">
+                Yes, Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const matchDateInput = document.getElementById("date");
+    const matchDayInput = document.getElementById("day");
+
+    matchDateInput.addEventListener("change", function () {
+        if (!this.value) return;
+
+        const selectedDate = new Date(this.value + "T00:00:00");
+
+        const days = [
+            "Sunday", "Monday", "Tuesday", "Wednesday",
+            "Thursday", "Friday", "Saturday"
+        ];
+
+        matchDayInput.value = days[selectedDate.getDay()];
+    });
+
+    function openSaveConfirmation() {
+        document.getElementById("saveConfirmation").style.display = "flex";
+    }
+
+    function closeSaveConfirmation() {
+        document.getElementById("saveConfirmation").style.display = "none";
+    }
+
+    function submitMatchForm() {
+        document.getElementById("editMatchForm").submit();
+    }
+</script>
+{% endblock %}

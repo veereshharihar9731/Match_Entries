@@ -1,0 +1,77 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | Match Entries{% endblock %}
+
+{% block content %}
+
+<section class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-header">
+            <div class="auth-icon">🔐</div>
+            <h1>Welcome Back</h1>
+            <p>Login to access your Match Entries account.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+
+            <div class="auth-field">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="auth-field">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="auth-submit">
+                Login
+            </button>
+
+        </form>
+
+        <div class="auth-divider">
+            <span>OR CONTINUE WITH</span>
+        </div>
+
+        <div class="social-login">
+
+            <a href="{{ url_for('google_login') }}"
+               class="social-button google-button">
+                <span class="social-icon">G</span>
+                Continue with Google
+            </a>
+
+            <a href="{{ url_for('facebook_login') }}"
+               class="social-button facebook-button">
+                <span class="social-icon">f</span>
+                Continue with Facebook
+            </a>
+
+        </div>
+
+        <p class="auth-footer">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Create Account</a>
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}

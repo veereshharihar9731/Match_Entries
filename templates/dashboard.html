@@ -1,15 +1,16 @@
 
 {% extends "base.html" %}
 
-{% block title %}Analytics Dashboard{% endblock %}
+{% block title %}Analytics Dashboard | Match Entries{% endblock %}
 
 {% block content %}
 
+{% if current_user %}
 
 <div class="dashboard-header">
     <div class="dashboard-title">
         <span class="dashboard-tag">PERFORMANCE OVERVIEW</span>
-        <h1>Analytics Dashboard</h1>
+        <h1>{{ current_user.name }}'s Analytics Dashboard</h1>
         <p>Track your match performance, deposits, withdrawals and profits.</p>
     </div>
 
@@ -27,7 +28,6 @@
            class="{% if period == 'all' %}active{% endif %}">All Time</a>
     </div>
 </div>
-
 
 <!-- Summary Cards -->
 <div class="dashboard-grid">
@@ -228,5 +228,7 @@
         }
     });
 </script>
+
+{% endif %}
 
 {% endblock %}

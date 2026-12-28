@@ -1,14 +1,26 @@
 
 {% extends "base.html" %}
 
-{% block title %}Home - My Flask Website{% endblock %}
+{% block title %}Home | Match Entries{% endblock %}
 
 {% block content %}
 
 <div class="hero">
-    <h1>Welcome to My Website</h1>
-    <p>Manage your match entries, expenses, deposits and withdrawals in one place.</p>
+    {% if current_user %}
+        <h1>Welcome, {{ current_user.name }}!</h1>
+        <p>Manage your match entries, expenses, deposits and withdrawals in one place.</p>
+    {% else %}
+        <h1>Welcome to Match Entries</h1>
+        <p>Manage your match entries and financial records in one place.</p>
+
+        <p>
+            <a href="{{ url_for('login') }}" class="primary-button">Login</a>
+            <a href="{{ url_for('register') }}" class="primary-button">Create Account</a>
+        </p>
+    {% endif %}
 </div>
+
+{% if current_user %}
 
 <!-- Navigation Cards -->
 <section class="cards">
@@ -78,6 +90,8 @@
 
     </div>
 
+</section>
+
 <!-- Match Performance Summary -->
 <section class="summary-section">
 
@@ -113,10 +127,10 @@
 
 </section>
 
-    <p>
-        <strong>Created By : Veeresh Harihar<br></strong>
-    </p>
+<p>
+    <strong>Created By: Veeresh Harihar</strong>
+</p>
 
-</section>
+{% endif %}
 
 {% endblock %}
