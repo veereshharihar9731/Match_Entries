@@ -187,8 +187,6 @@ pipeline {
 
                     echo "Deployment successful!"
                     docker ps --filter "name=$CONTAINER"
-
-                    REMOTE
                 '''
             }
         }
