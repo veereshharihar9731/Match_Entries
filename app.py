@@ -1403,6 +1403,16 @@ def export_page():
 
     return render_template("export.html")
 
+# --------------------------------
+# To Install Service Worker for PWA
+# --------------------------------
+
+@app.route("/service-worker.js")
+def service_worker():
+    response = app.send_static_file("service-worker.js")
+    response.headers["Service-Worker-Allowed"] = "/"
+    return response
+
 
 # --------------------------------
 # About page
