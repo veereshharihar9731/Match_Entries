@@ -7,6 +7,9 @@ pipeline {
     environment {
         DOCKER_IMAGE = 'veereshharihar/match-entries'
         DOCKER_TAG = "${BUILD_NUMBER}"
+
+        AWS_HOST = '32.236.188.255'
+        LOCAL_HOST = '192.168.0.239'
     }
 
     stages {
@@ -61,14 +64,14 @@ pipeline {
             }
         }
 
-        stage('Deploy to Ubuntu') {
+        stage('Deploy to Local Ubuntu') {
             steps {
                 sh '''
                     ssh -i /home/jenkins/.ssh/match_entries_deploy \
                         -o BatchMode=yes \
                         -o StrictHostKeyChecking=yes \
                         -o UserKnownHostsFile=/home/jenkins/.ssh/known_hosts \
-                        jenkins-deploy@192.168.0.239 \
+                        jenkins-deploy@${LOCAL_HOST} \
                         "NEW_IMAGE=${DOCKER_IMAGE}:${DOCKER_TAG} sh -s" <<'REMOTE'
 
                     set -eu
@@ -77,42 +80,33 @@ pipeline {
 
                     OLD_IMAGE=$(docker inspect --format='{{.Config.Image}}' "$CONTAINER")
 
-                    echo "Previous image: $OLD_IMAGE"
+                    echo "Previous local image: $OLD_IMAGE"
                     echo "New image: $NEW_IMAGE"
 
                     docker pull "$NEW_IMAGE"
 
                     rollback() {
-                        echo "Deployment failed. Restoring previous version..."
+                        echo "Restoring previous local version..."
 
                         docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
 
-                        if ! docker run -d \
+                        docker run -d \
                             --name "$CONTAINER" \
                             --restart unless-stopped \
                             -p 5001:5000 \
                             -v match-entries-data:/data \
                             -v match-entries-uploads:/app/static/uploads \
-                            "$OLD_IMAGE"; then
-
-                            echo "CRITICAL: Rollback container could not start."
-                            exit 1
-                        fi
+                            "$OLD_IMAGE" || exit 1
 
                         attempt=1
 
                         while [ "$attempt" -le 18 ]; do
+                            STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || echo missing)
 
-                            if docker exec "$CONTAINER" python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=3)" >/dev/null 2>&1; then
-                                STATUS="healthy"
-                            else
-                                STATUS="starting"
-                            fi
-
-                            echo "Rollback health: $STATUS"
+                            echo "Local rollback health: $STATUS"
 
                             if [ "$STATUS" = "healthy" ]; then
-                                echo "Previous version successfully restored."
+                                echo "Previous local version restored."
                                 return 0
                             fi
 
@@ -120,8 +114,8 @@ pipeline {
                             attempt=$((attempt + 1))
                         done
 
-                        echo "CRITICAL: Previous version did not become healthy."
                         docker logs "$CONTAINER" || true
+                        echo "CRITICAL: Local rollback failed."
                         exit 1
                     }
 
@@ -136,7 +130,6 @@ pipeline {
                         -v match-entries-uploads:/app/static/uploads \
                         "$NEW_IMAGE"; then
 
-                        echo "New container failed to start."
                         rollback
                         exit 1
                     fi
@@ -144,13 +137,12 @@ pipeline {
                     attempt=1
 
                     while [ "$attempt" -le 18 ]; do
-
                         STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || echo missing)
 
-                        echo "New deployment health: $STATUS"
+                        echo "Local deployment health: $STATUS"
 
                         if [ "$STATUS" = "healthy" ]; then
-                            echo "New deployment is healthy!"
+                            echo "Local Ubuntu deployment successful!"
                             exit 0
                         fi
 
@@ -162,9 +154,7 @@ pipeline {
                         attempt=$((attempt + 1))
                     done
 
-                    echo "New deployment failed its health check."
                     docker logs "$CONTAINER" || true
-
                     rollback
                     exit 1
 
@@ -172,15 +162,120 @@ pipeline {
                 '''
             }
         }
+
+        stage('Deploy to AWS EC2') {
+            steps {
+                withCredentials([sshUserPrivateKey(
+                    credentialsId: 'match-entries-aws-ssh',
+                    keyFileVariable: 'SSH_KEY',
+                    usernameVariable: 'SSH_USER'
+                )]) {
+                    sh '''
+                        ssh -i "$SSH_KEY" \
+                            -o BatchMode=yes \
+                            -o StrictHostKeyChecking=accept-new \
+                            -o ConnectTimeout=15 \
+                            "$SSH_USER@$AWS_HOST" \
+                            "NEW_IMAGE=${DOCKER_IMAGE}:${DOCKER_TAG} sh -s" <<'REMOTE'
+
+                        set -eu
+
+                        CONTAINER="match-entries-app"
+
+                        OLD_IMAGE=$(docker inspect --format='{{.Config.Image}}' "$CONTAINER")
+
+                        echo "Previous AWS image: $OLD_IMAGE"
+                        echo "New image: $NEW_IMAGE"
+
+                        docker pull "$NEW_IMAGE"
+
+                        rollback() {
+                            echo "Restoring previous AWS version..."
+
+                            docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+
+                            docker run -d \
+                                --name "$CONTAINER" \
+                                --restart unless-stopped \
+                                -p 127.0.0.1:5000:5000 \
+                                -v match-entries-data:/data \
+                                -v match-entries-uploads:/app/static/uploads \
+                                "$OLD_IMAGE" || exit 1
+
+                            attempt=1
+
+                            while [ "$attempt" -le 18 ]; do
+                                STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || echo missing)
+
+                                echo "AWS rollback health: $STATUS"
+
+                                if [ "$STATUS" = "healthy" ]; then
+                                    echo "Previous AWS version restored."
+                                    return 0
+                                fi
+
+                                sleep 5
+                                attempt=$((attempt + 1))
+                            done
+
+                            docker logs "$CONTAINER" || true
+                            echo "CRITICAL: AWS rollback failed."
+                            exit 1
+                        }
+
+                        docker stop "$CONTAINER"
+                        docker rm "$CONTAINER"
+
+                        if ! docker run -d \
+                            --name "$CONTAINER" \
+                            --restart unless-stopped \
+                            -p 127.0.0.1:5000:5000 \
+                            -v match-entries-data:/data \
+                            -v match-entries-uploads:/app/static/uploads \
+                            "$NEW_IMAGE"; then
+
+                            rollback
+                            exit 1
+                        fi
+
+                        attempt=1
+
+                        while [ "$attempt" -le 18 ]; do
+                            STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || echo missing)
+
+                            echo "AWS deployment health: $STATUS"
+
+                            if [ "$STATUS" = "healthy" ]; then
+                                echo "AWS EC2 deployment successful!"
+                                exit 0
+                            fi
+
+                            if [ "$STATUS" = "unhealthy" ]; then
+                                break
+                            fi
+
+                            sleep 5
+                            attempt=$((attempt + 1))
+                        done
+
+                        docker logs "$CONTAINER" || true
+                        rollback
+                        exit 1
+
+                        REMOTE
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Match Entries successfully built, pushed, and deployed to Ubuntu!'
+            echo 'Match Entries successfully deployed to Local Ubuntu and AWS EC2!'
         }
 
         failure {
-            echo 'Match Entries pipeline failed. Check Jenkins logs.'
+            echo 'Deployment failed. Check Jenkins Console Output.'
         }
 
         always {
