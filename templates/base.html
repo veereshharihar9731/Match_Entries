@@ -5,7 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
     <title>{% block title %}Match Entries{% endblock %}</title>
+
+    <link rel="manifest"
+          href="{{ url_for('static', filename='manifest.json') }}">
+
+    <link rel="apple-touch-icon"
+          href="{{ url_for('static', filename='icons/icon-192.png') }}">
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
@@ -15,7 +26,6 @@
 
     <header class="navbar">
 
-        <!-- LEFT SIDE: BRAND -->
         <a class="brand" href="{{ url_for('home') }}">
 
             {% if current_user %}
@@ -34,7 +44,6 @@
 
         </a>
 
-        <!-- RIGHT SIDE: NAVIGATION -->
         <nav class="nav-links" aria-label="Main navigation">
 
             {% if current_user %}
@@ -123,6 +132,17 @@
         {% block content %}{% endblock %}
 
     </main>
+
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function () {
+                navigator.serviceWorker.register("/service-worker.js")
+                    .catch(function (error) {
+                        console.error("Service Worker registration failed:", error);
+                    });
+            });
+        }
+    </script>
 
 </body>
 </html>
