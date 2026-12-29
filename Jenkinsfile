@@ -1,4 +1,4 @@
-```groovy
+
 pipeline {
     agent {
         label 'match-entries-agent'
@@ -169,4 +169,3 @@ pipeline {
         }
     }
 }
-```
