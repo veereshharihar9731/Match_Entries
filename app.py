@@ -98,7 +98,7 @@ ALLOWED_DAYS = [
 ]
 
 ALLOWED_MARKETS = [
-    "6 OVER", "10 OVER", "15 OVER", "20 OVER", "Match Odds"
+    "Toss", "6 OVER", "10 OVER", "15 OVER", "20 OVER", "Match Odds"
 ]
 
 
